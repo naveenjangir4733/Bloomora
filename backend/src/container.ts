@@ -6,7 +6,7 @@ import { ProductController } from '@/controllers/product.controller';
 import { ReviewController } from '@/controllers/review.controller';
 import { StoreController } from '@/controllers/store.controller';
 import { UserController } from '@/controllers/user.controller';
-import { db } from '@/db/postgres';
+import { db, type Database } from '@/db/postgres';
 import { CategoryRepository } from '@/repositories/category.repository';
 import { ContentRepository } from '@/repositories/content.repository';
 import { InquiryRepository } from '@/repositories/inquiry.repository';
@@ -35,21 +35,26 @@ export interface Controllers {
   users: UserController;
 }
 
-/** Composition root: wires repositories → services → controllers in one place. */
-export const createControllers = (): Controllers => {
-  const categoryRepository = new CategoryRepository(db);
-  const productRepository = new ProductRepository(db);
-  const reviewRepository = new ReviewRepository(db);
-  const storeRepository = new StoreRepository(db);
+/**
+ * Composition root: wires repositories → services → controllers in one place.
+ * The database is injectable so tests can supply their own instance.
+ */
+export const createControllers = (database: Database = db): Controllers => {
+  const categoryRepository = new CategoryRepository(database);
+  const productRepository = new ProductRepository(database);
+  const reviewRepository = new ReviewRepository(database);
+  const storeRepository = new StoreRepository(database);
 
   return {
-    health: new HealthController(db),
-    store: new StoreController(new StoreService(storeRepository), new ContentService(new ContentRepository(db))),
+    health: new HealthController(database),
+    store: new StoreController(new StoreService(storeRepository), new ContentService(new ContentRepository(database))),
     categories: new CategoryController(new CategoryService(categoryRepository)),
     products: new ProductController(new ProductService(productRepository, reviewRepository)),
     reviews: new ReviewController(new ReviewService(reviewRepository)),
-    orders: new OrderController(new OrderService(db, new OrderRepository(db), productRepository, storeRepository)),
-    inquiries: new InquiryController(new InquiryService(new InquiryRepository(db), categoryRepository)),
-    users: new UserController(new UserService(new UserRepository(db))),
+    orders: new OrderController(
+      new OrderService(database, new OrderRepository(database), productRepository, storeRepository),
+    ),
+    inquiries: new InquiryController(new InquiryService(new InquiryRepository(database), categoryRepository)),
+    users: new UserController(new UserService(new UserRepository(database))),
   };
 };

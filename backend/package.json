@@ -2,12 +2,17 @@
   "name": "backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Express TypeScript Backend with strict types and clean architecture",
+  "description": "Node.js + Express REST API with strict TypeScript, layered architecture and PostgreSQL",
   "main": "dist/server.js",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsup src/server.ts --out-dir dist --format cjs --sourcemap --clean",
+    "build": "tsup",
     "start": "node dist/server.js",
+    "start:migrate": "node dist/db/migrate.js",
     "lint": "eslint src --max-warnings 0",
     "lint:fix": "eslint src --fix",
     "typecheck": "tsc --noEmit",

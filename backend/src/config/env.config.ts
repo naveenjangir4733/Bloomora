@@ -46,7 +46,6 @@ export interface AppConfig {
   apiPrefix: string;
   corsOrigins: string[];
   isProduction: boolean;
-  isDevelopment: boolean;
   db: DatabaseConfig;
 }
 
@@ -97,6 +96,5 @@ export const config: AppConfig = {
   apiPrefix: env.API_PREFIX,
   corsOrigins: env.CORS_ORIGIN.split(',').map((origin: string): string => origin.trim()),
   isProduction: env.NODE_ENV === 'production',
-  isDevelopment: env.NODE_ENV === 'development',
   db: resolveDatabaseConfig(env),
 };
