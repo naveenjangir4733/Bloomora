@@ -18,7 +18,7 @@ export const buildPoolConfig = (dbConfig: DatabaseConfig, database: string = dbC
   ssl: dbConfig.ssl ? { rejectUnauthorized: true } : false,
   max: dbConfig.poolMax,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
+  connectionTimeoutMillis: dbConfig.connectTimeoutMs,
 });
 
 const createExecutor = (client: Pick<PoolClient, 'query'>): SqlExecutor => ({

@@ -24,6 +24,8 @@ const envSchema = z.object({
   DB_NAME: z.string().min(1).default('bloomora_db'),
   DB_SSL: booleanStringSchema,
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+  // Remote managed databases (e.g. Render from another continent) can need well over 5s for the TLS handshake.
+  DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(5_000),
 });
 
 type RawEnv = z.infer<typeof envSchema>;
@@ -38,6 +40,7 @@ export interface DatabaseConfig {
   database: string;
   ssl: boolean;
   poolMax: number;
+  connectTimeoutMs: number;
 }
 
 export interface AppConfig {
@@ -59,7 +62,7 @@ const parseEnv = (): RawEnv => {
 };
 
 const resolveDatabaseConfig = (env: RawEnv): DatabaseConfig => {
-  const base = { ssl: env.DB_SSL, poolMax: env.DB_POOL_MAX };
+  const base = { ssl: env.DB_SSL, poolMax: env.DB_POOL_MAX, connectTimeoutMs: env.DB_CONNECT_TIMEOUT_MS };
 
   if (env.DATABASE_URL) {
     const url = new URL(env.DATABASE_URL);
