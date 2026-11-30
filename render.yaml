@@ -1,0 +1,48 @@
+# Render Blueprint — creates the database, API and web app in one go.
+# Dashboard → New → Blueprint → pick this repo.
+#
+# If Render cannot give a service the exact name below (already taken), it appends a suffix.
+# In that case update CORS_ORIGIN and NUXT_PUBLIC_API_BASE_URL to the real URLs.
+
+databases:
+  - name: bloomora-db
+    plan: free
+    databaseName: bloomora_db
+    user: bloomora
+
+services:
+  - type: web
+    name: bloomora-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PREFIX
+        value: /api/v1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bloomora-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        value: https://bloomora-web.onrender.com
+
+  - type: web
+    name: bloomora-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      - key: NUXT_PUBLIC_API_BASE_URL
+        value: https://bloomora-api.onrender.com/api/v1

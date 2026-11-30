@@ -1,6 +1,3 @@
-export const INQUIRY_STATUSES = ['new', 'in_review', 'quoted', 'closed'] as const;
-export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
-
 export interface NewCustomOrderRequest {
   name: string;
   phone: string;

@@ -47,7 +47,10 @@ const applyMigration = async (file: string): Promise<void> => {
 };
 
 export const runMigrations = async (): Promise<void> => {
-  await ensureDatabaseExists();
+  // Managed databases (e.g. Render) are provisioned up-front and the app user may not reach `postgres`.
+  if (!config.isProduction) {
+    await ensureDatabaseExists();
+  }
   const applied = await getAppliedMigrations();
   const pending = fs
     .readdirSync(MIGRATIONS_DIR)
